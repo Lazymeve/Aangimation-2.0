@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Aangimation Admin – Seed Show</title>
+  <link rel="stylesheet" href="../static/styles.css">
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; padding: 2rem; color: var(--text-color); background: var(--bg-color); }
+    .admin-card { max-width: 720px; margin: 0 auto; background: var(--modal-bg, rgba(0,0,0,0.5)); border-radius: 12px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+    h1 { margin-top: 0; font-size: 1.6rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .full { grid-column: 1 / -1; }
+    label { font-weight: 600; color: var(--accent, #ffd54f); display: block; margin-bottom: 0.4rem; }
+    input[type="text"], input[type="url"], input[type="password"] { width: 100%; padding: 0.6rem 0.8rem; border: 1.5px solid var(--input-border, #444); background: var(--input-bg, #111); color: var(--text-color, #eee); border-radius: 8px; }
+    .row { margin-bottom: 1rem; }
+    .actions { margin-top: 1rem; display: flex; gap: 0.8rem; }
+    .btn { padding: 0.6rem 1rem; border-radius: 8px; border: 1.5px solid var(--button-border, #555); background: var(--button-color, #222); color: var(--text-color, #eee); cursor: pointer; }
+    .btn-accent { background: var(--accent, #ffd54f); color: #1a1a1a; border-color: transparent; font-weight: 700; }
+    .note { font-size: 0.9rem; opacity: 0.85; }
+    pre { background: rgba(0,0,0,0.35); padding: 0.8rem; border-radius: 8px; max-height: 340px; overflow: auto; }
+    .err { color: #ff6b6b; }
+  </style>
+</head>
+<body>
+  <div id="gate" class="admin-card" style="max-width:480px;">
+    <h1>Admin Access</h1>
+    <p class="note">Enter the admin key to continue.</p>
+    <div class="row full">
+      <label for="gateKey">Admin Key</label>
+      <input type="password" id="gateKey" placeholder="Enter ADMIN_SEED_KEY" />
+    </div>
+    <div class="actions">
+      <button class="btn btn-accent" id="enterBtn">Enter</button>
+    </div>
+    <p class="note" style="margin-top:0.75rem;">Tip: This only gates the page. The API is still protected by the same key.</p>
+    <p id="gateErr" class="note err" style="display:none;">Invalid key. Try again.</p>
+  </div>
+
+  <div id="app" class="admin-card" style="display:none;">
+    <h1>Admin – Seeding & Management</h1>
+    <p class="note">Protected by an admin key. Episodes without thumbnails will use your fallback image.</p>
+
+    <div class="grid">
+      <div class="row full">
+        <label for="adminKey">Admin Key</label>
+        <input type="text" id="adminKey" placeholder="Enter ADMIN_SEED_KEY" />
+      </div>
+      <div class="row">
+        <label for="seedType">Type</label>
+        <select id="seedType">
+          <option value="tv">TV Show</option>
+          <option value="movie">Movie</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="tmdbId">TMDB ID</label>
+        <input type="text" id="tmdbId" placeholder="e.g. 1399 (tv) or 5 (movie)" />
+      </div>
+      <div class="row">
+        <label for="showSlug">Slug</label>
+        <input type="text" id="showSlug" placeholder="e.g. game-of-thrones or some-movie" />
+      </div>
+      <div class="row">
+        <label for="serverName">Server Name (optional)</label>
+        <input type="text" id="serverName" placeholder="Server A" />
+      </div>
+      <div class="row full">
+        <label for="fallbackEpisodeImage">Fallback Episode Image (optional)</label>
+        <input type="text" id="fallbackEpisodeImage" placeholder="static/images/placeholders/episode-missing.png" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-accent" id="seedBtn">Seed</button>
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="updateAllBtn" title="Re-sync all shows from TMDB">Update All Shows</button>
+    </div>
+
+    <hr class="full" style="margin:1.2rem 0; opacity:.3;" />
+
+    <h2 style="margin:0 0 .5rem;">Bulk Add</h2>
+    <p class="note">Paste JSON array: [{ "kind":"tv"|"movie", "tmdbId":123, "slug":"my-slug", "serverName":"Server A" }]</p>
+    <textarea id="bulkTextarea" class="full" rows="6" placeholder='[
+  { "kind": "tv", "tmdbId": 37854, "slug": "avatar-the-last-airbender" },
+  { "kind": "movie", "tmdbId": 5, "slug": "some-movie" }
+]'></textarea>
+    <div class="actions">
+      <button class="btn" id="bulkSeedBtn">Seed Bulk</button>
+    </div>
+
+    <hr class="full" style="margin:1.2rem 0; opacity:.3;" />
+
+    <h2 style="margin:0 0 .5rem;">Shows List</h2>
+    <div class="grid">
+      <div class="row">
+        <label for="listType">Type</label>
+        <select id="listType">
+          <option value="all">All</option>
+          <option value="tv">TV</option>
+          <option value="movie">Movies</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="listSearch">Search</label>
+        <input type="text" id="listSearch" placeholder="title or slug" />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="loadListBtn">Load List</button>
+    </div>
+    <div id="showsList" class="row full" style="margin-top:.5rem;"></div>
+
+    <div id="result" class="row full" style="margin-top:1rem;">
+      <pre id="output">Ready.</pre>
+    </div>
+  </div>
+
+  <div id="benny" class="admin-card" style="display:none; margin-top:1rem;">
+    <h1>Benny-Scraper Automation</h1>
+    <p class="note">Trigger Benny-Scraper to download chapters into <code>incoming-cbz/&lt;malId&gt;/</code>. Our watcher will ingest them automatically.</p>
+    <div class="grid">
+      <div class="row">
+        <label for="bennyMalId">MAL ID</label>
+        <input type="text" id="bennyMalId" placeholder="e.g. 12345" />
+      </div>
+      <div class="row full">
+        <label for="bennyToc">Table of Contents URL</label>
+        <input type="url" id="bennyToc" placeholder="https://mangakatana.com/manga/..." />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-accent" id="bennyStartBtn">Start Scrape</button>
+      <button class="btn" id="bennyListBtn">Refresh Jobs</button>
+    </div>
+    <div id="bennyJobs" class="row full" style="margin-top:.5rem;"></div>
+    <div class="row full" style="margin-top:.5rem;">
+      <label for="bennyJobId">Live Logs (Job ID)</label>
+      <input type="text" id="bennyJobId" placeholder="Enter job id to tail logs" />
+      <div class="actions" style="margin-top:.5rem;">
+        <button class="btn" id="bennyTailStart">Start Tail</button>
+        <button class="btn" id="bennyTailStop">Stop Tail</button>
+      </div>
+      <pre id="bennyLogs" style="margin-top:.5rem; max-height:260px; overflow:auto;">—</pre>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const savedKey = sessionStorage.getItem('ADMIN_SEED_KEY') || '';
+    (async () => {
+      if (!savedKey) return;
+      try {
+        const resp = await fetch('/api/admin/ping', { headers: { 'x-admin-key': savedKey } });
+        if (resp.ok) {
+          document.getElementById('gate').style.display = 'none';
+          document.getElementById('app').style.display = '';
+          document.getElementById('benny').style.display = '';
+          $('adminKey').value = savedKey;
+        } else {
+          sessionStorage.removeItem('ADMIN_SEED_KEY');
+        }
+      } catch (_) {
+        // ignore
+      }
+    })();
+
+    document.getElementById('enterBtn').addEventListener('click', async () => {
+      const key = (document.getElementById('gateKey').value || '').trim();
+      if (!key) return;
+      try {
+        const resp = await fetch('/api/admin/ping', { headers: { 'x-admin-key': key } });
+        if (!resp.ok) throw new Error('bad');
+        sessionStorage.setItem('ADMIN_SEED_KEY', key);
+        $('adminKey').value = key;
+        $('gateErr').style.display = 'none';
+        document.getElementById('gate').style.display = 'none';
+        document.getElementById('app').style.display = '';
+      } catch (e) {
+        $('gateErr').style.display = '';
+      }
+    });
+
+    $('clearBtn').addEventListener('click', () => { $('output').textContent = 'Ready.'; });
+
+    $('seedBtn').addEventListener('click', async () => {
+      const type = $('seedType').value;
+      const tmdbId = $('tmdbId').value.trim();
+      const showSlug = $('showSlug').value.trim();
+      const serverName = $('serverName').value.trim();
+      const fallbackEpisodeImage = $('fallbackEpisodeImage').value.trim();
+      const key = ($('adminKey').value || '').trim();
+
+      if (!key || !tmdbId || !showSlug) {
+        $('output').innerHTML = '<span class="err">Missing required fields.</span>';
+        return;
+      }
+
+      $('output').textContent = 'Seeding…';
+      try {
+        sessionStorage.setItem('ADMIN_SEED_KEY', key);
+        const url = type === 'movie' ? '/api/admin/seed-movie' : '/api/admin/seed-show';
+        const body = type === 'movie'
+          ? { tmdbMovieId: Number(tmdbId), showSlug, serverName: serverName || undefined, fallbackEpisodeImage: fallbackEpisodeImage || undefined }
+          : { tmdbShowId: Number(tmdbId), showSlug, serverName: serverName || undefined, fallbackEpisodeImage: fallbackEpisodeImage || undefined };
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-key': key
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data && data.error || 'Request failed');
+        $('output').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        $('output').innerHTML = '<span class="err">' + (e.message || e) + '</span>';
+      }
+    });
+
+    $('bulkSeedBtn').addEventListener('click', async () => {
+      const key = ($('adminKey').value || '').trim();
+      let items;
+      try {
+        items = JSON.parse($('bulkTextarea').value || '[]');
+        if (!Array.isArray(items) || !items.length) throw new Error('Provide a non-empty JSON array');
+      } catch (e) {
+        $('output').innerHTML = '<span class="err">Invalid JSON: ' + e.message + '</span>';
+        return;
+      }
+      $('output').textContent = 'Bulk seeding…';
+      try {
+        const resp = await fetch('/api/admin/seed-bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+          body: JSON.stringify({ items })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data && data.error || 'Request failed');
+        $('output').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        $('output').innerHTML = '<span class="err">' + (e.message || e) + '</span>';
+      }
+    });
+
+    $('updateAllBtn').addEventListener('click', async () => {
+      const key = ($('adminKey').value || '').trim();
+      $('output').textContent = 'Updating all shows…';
+      try {
+        const resp = await fetch('/api/admin/update-all', { method: 'POST', headers: { 'x-admin-key': key } });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data && data.error || 'Request failed');
+        $('output').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        $('output').innerHTML = '<span class="err">' + (e.message || e) + '</span>';
+      }
+    });
+
+    $('loadListBtn').addEventListener('click', async () => {
+      const key = ($('adminKey').value || '').trim();
+      const type = $('listType').value;
+      const search = encodeURIComponent($('listSearch').value || '');
+      const resp = await fetch(`/api/admin/shows?type=${type}&page=1&limit=50&search=${search}`, { headers: { 'x-admin-key': key } });
+      const data = await resp.json();
+      if (!resp.ok) {
+        $('showsList').innerHTML = '<span class="err">' + (data && data.error || 'Failed') + '</span>';
+        return;
+      }
+      const rows = data.rows || [];
+      $('showsList').innerHTML = rows.map(r => `<div style="padding:.5rem; border-bottom:1px solid rgba(255,255,255,.08)">
+        <b>${r.title}</b> <span style="opacity:.8">(${r.release_year || '—'})</span> · <code>${r.slug}</code> · <i>${r.type || 'unknown'}</i>
+      </div>`).join('') || '<div>No results.</div>';
+    });
+
+    // ===== BENNY-SCRAPER AUTOMATION =====
+    let bennyTailTimer = null;
+    let currentJobId = '';
+
+    function renderBennyJobs(rows) {
+      $('bennyJobs').innerHTML = (rows && rows.length)
+        ? rows.map(r => `<div style="padding:.5rem; border-bottom:1px solid rgba(255,255,255,.08)">
+            <b>#${r.id}</b> · MAL <code>${r.malId}</code> · <i>${r.status}${r.code !== null ? ' ('+r.code+')' : ''}</i><br/>
+            <small style="opacity:.8">${r.tocUrl || ''}</small>
+          </div>`).join('')
+        : '<div>No jobs yet.</div>';
+    }
+
+    async function loadBennyJobs() {
+      const key = ($('adminKey').value || '').trim();
+      const resp = await fetch('/api/admin/benny/jobs', { headers: { 'x-admin-key': key, 'Cache-Control': 'no-store' } });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data && data.error || 'Failed to load jobs');
+      renderBennyJobs(data.rows || []);
+    }
+
+    $('bennyListBtn').addEventListener('click', async () => {
+      try { await loadBennyJobs(); } catch (e) { $('bennyJobs').innerHTML = '<span class="err">' + (e.message || e) + '</span>'; }
+    });
+
+    $('bennyStartBtn').addEventListener('click', async () => {
+      const key = ($('adminKey').value || '').trim();
+      const malId = $('bennyMalId').value.trim();
+      const tocUrl = $('bennyToc').value.trim();
+      if (!key || !malId || !tocUrl) { $('bennyJobs').innerHTML = '<span class="err">Missing key/malId/tocUrl</span>'; return; }
+      try {
+        const resp = await fetch('/api/admin/benny/scrape', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+          body: JSON.stringify({ malId, tocUrl })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data && data.error || 'Failed to start');
+        $('bennyJobId').value = data.jobId;
+        currentJobId = data.jobId;
+        await loadBennyJobs();
+        startBennyTail();
+      } catch (e) {
+        $('bennyJobs').innerHTML = '<span class="err">' + (e.message || e) + '</span>';
+      }
+    });
+
+    function startBennyTail() {
+      const key = ($('adminKey').value || '').trim();
+      const id = ($('bennyJobId').value || '').trim();
+      if (!key || !id) { $('bennyLogs').textContent = 'Missing admin key or job id'; return; }
+      currentJobId = id;
+      if (bennyTailTimer) clearInterval(bennyTailTimer);
+      const tick = async () => {
+        try {
+          const resp = await fetch('/api/admin/benny/jobs/' + encodeURIComponent(currentJobId), { headers: { 'x-admin-key': key, 'Cache-Control': 'no-store' } });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data && data.error || 'Failed');
+          const logs = (data.logs || []).join('');
+          const el = $('bennyLogs');
+          el.textContent = logs || '—';
+          el.scrollTop = el.scrollHeight;
+          // refresh jobs while tailing
+          try { await loadBennyJobs(); } catch (_) {}
+        } catch (e) {
+          $('bennyLogs').textContent = 'Error: ' + (e.message || e);
+        }
+      };
+      tick();
+      bennyTailTimer = setInterval(tick, 3000);
+    }
+
+    $('bennyTailStart').addEventListener('click', startBennyTail);
+    $('bennyTailStop').addEventListener('click', () => { if (bennyTailTimer) { clearInterval(bennyTailTimer); bennyTailTimer = null; } });
+  </script>
+</body>
+</html>

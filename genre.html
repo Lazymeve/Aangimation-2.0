@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genre | Aangimation</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    /* Genre page responsive layout; cards reuse .show-card styles */
+    .genre-page { padding: 16px; box-sizing: border-box; max-width: 100%; }
+    .genre-header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 16px auto 12px; max-width: 1200px; padding: 0 8px; box-sizing: border-box; }
+    .genre-title { font-size: 1.75rem; font-weight: 800; letter-spacing: .2px; }
+    .genre-subtitle { color: var(--muted-text); margin-top: 2px; font-size: .95rem; }
+    .genre-controls { display: flex; gap: 10px; align-items: center; }
+    .genre-controls label { color: var(--muted-text); font-size: .9rem; }
+    .genre-controls select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-color); }
+    #genreGrid { max-width: 1200px; margin: 8px auto 32px; padding: 0 8px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; opacity: 0; transform: translateY(6px); animation: genreFade .28s ease-out forwards; box-sizing: border-box; }
+    /* Prevent global .show-card fixed widths from causing overflow inside grid */
+    .genre-page .show-card { width: 100% !important; min-width: 0; }
+    .genre-page .show-card img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; }
+    /* Make card titles a bit smaller on this page */
+    .genre-page .show-card .card-title { font-size: .95rem; }
+    @media (max-width: 1200px) { #genreGrid { grid-template-columns: repeat(5, 1fr); } }
+    @media (max-width: 992px) { #genreGrid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 768px) {
+      .genre-page { padding: 12px 10px; }
+      #genreGrid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .genre-title { font-size: 1.45rem; }
+      .genre-subtitle { font-size: .9rem; }
+      .genre-controls select { padding: 6px 10px; }
+    }
+    @media (max-width: 560px) {
+      #genreGrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .genre-header { margin: 12px auto 8px; }
+      .genre-title { font-size: 1.25rem; }
+      .genre-subtitle { font-size: .85rem; }
+      .genre-page .show-card .card-title { font-size: .9rem; }
+      .page-btn { width: 34px; height: 34px; }
+    }
+    @media (max-width: 380px) {
+      #genreGrid { grid-template-columns: 1fr; gap: 10px; }
+      .genre-title { font-size: 1.15rem; }
+      .genre-page .show-card .card-title { font-size: .85rem; }
+      .page-btn { width: 32px; height: 32px; }
+    }
+    .pager { max-width: 1200px; margin: 10px auto 44px; padding: 0 8px; display: flex; justify-content: center; gap: 10px; box-sizing: border-box; max-width: 100%; overflow-x: auto; }
+    .page-btn { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--input-border); background: #2c2c2e; color: #a9b3c1; cursor: pointer; user-select: none; transition: background .18s ease, transform .12s ease; }
+    .page-btn:hover { background: #343437; transform: translateY(-1px); }
+    .page-btn.current { background: #ffe08a; color: #111; font-weight: 800; }
+    .page-btn[disabled] { opacity: .5; cursor: default; }
+    .pager-inner { display: flex; gap: 10px; }
+    .genre-empty { color: var(--muted-text); text-align: center; margin: 18px 0 32px; }
+    @keyframes genreFade { to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <main id="genreApp" class="genre-page">
+    <div class="genre-header">
+      <div>
+        <div id="genreTitle" class="genre-title">Genre</div>
+        <div id="genreSubtitle" class="genre-subtitle"></div>
+      </div>
+      <div class="genre-controls">
+        <label for="sortSel">Sort</label>
+        <select id="sortSel">
+          <option value="new" selected>New</option>
+          <option value="trending">Trending</option>
+          <option value="title">Title</option>
+          <option value="year">Year</option>
+        </select>
+      </div>
+    </div>
+    <section id="genreGrid"></section>
+    <div class="pager"><div id="pagerInner" class="pager-inner"></div></div>
+  </main>
+  <script src="/static/genre.js"></script>
+</body>
+</html>

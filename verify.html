@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification - Aangimation</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8f9fa; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .verify-container { background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.09); padding: 2.5em 2em; max-width: 400px; text-align: center; }
+        .verify-title { font-size: 1.5em; margin-bottom: 0.7em; }
+        .verify-message { margin-top: 1.2em; font-size: 1.1em; color: #444; }
+        .verify-success { color: #3bb273; font-weight: bold; }
+        .verify-error { color: #d7263d; font-weight: bold; }
+        .verify-login-link { display: inline-block; margin-top: 1.6em; color: #2a7ae2; text-decoration: none; font-weight: 500; }
+        .verify-login-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="verify-container">
+        <div class="verify-title">Email Verification</div>
+        <div id="verifyMessage" class="verify-message">Verifying...</div>
+        <a href="index.html" class="verify-login-link" id="loginLink" style="display:none;">Go to Login</a>
+    </div>
+    <script>
+    // Get token from URL
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const msg = document.getElementById('verifyMessage');
+    const loginLink = document.getElementById('loginLink');
+    if (!token) {
+        msg.textContent = 'Invalid verification link.';
+        msg.className += ' verify-error';
+    } else {
+        fetch('http://localhost:3001/api/verify?token=' + encodeURIComponent(token))
+            .then(res => res.text())
+            .then(text => {
+                if (text.includes('verified')) {
+                    msg.textContent = 'Your email has been verified! You can now log in.';
+                    msg.className += ' verify-success';
+                    loginLink.style.display = 'inline-block';
+                } else {
+                    msg.textContent = text;
+                    msg.className += ' verify-error';
+                }
+            })
+            .catch(() => {
+                msg.textContent = 'Server error. Please try again later.';
+                msg.className += ' verify-error';
+            });
+    }
+    </script>
+</body>
+</html>

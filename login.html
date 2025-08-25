@@ -1,0 +1,16 @@
+<form id="loginForm" class="modal-form" autocomplete="on">
+    <label for="loginIdentifier">Email or Username</label>
+    <input type="text" id="loginIdentifier" name="identifier" required autocomplete="username">
+    <label for="loginPassword">Password</label>
+    <input type="password" id="loginPassword" name="password" required autocomplete="current-password">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.7em;">
+        <label style="display:flex;align-items:center;gap:0.5em;font-size:0.98em;">
+            <input type="checkbox" name="remember" style="accent-color:#ffd54f;"> Remember me
+        </label>
+        <a href="#" id="toForgot" style="color:#ffd54f;font-size:0.98em;">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn modal-btn" style="margin-top:1.5em;">Login</button>
+</form>
+<div class="modal-footer">
+    <span>Don't have an account? <a href="#" id="toRegister">Register</a></span>
+</div>

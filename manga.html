@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manga • Aangimation</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    /* Lightweight page-specific helpers */
+    .manga-toolbar{display:flex;gap:10px;align-items:center;justify-content:center;margin:14px auto;flex-wrap:wrap}
+    .manga-search{display:flex;gap:8px}
+    .manga-search input{padding:.55em .8em;border-radius:10px;border:1px solid var(--border-color,#2b2b34);background:var(--cards);color:var(--text-color);min-width:240px}
+    .manga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+    .manga-card{background:var(--cards);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;flex-direction:column}
+    .manga-thumb{width:100%;aspect-ratio:3/4;object-fit:cover;background:#1f1f24}
+    .manga-body{padding:10px 12px}
+    .manga-title{font-weight:700;margin:2px 0 4px;color:var(--text-color)}
+    .manga-sub{font-size:.85em;color:var(--muted-text)}
+    .manga-empty{opacity:.8;text-align:center;padding:30px}
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <main>
+    <section style="max-width:1200px;margin:0 auto;padding:0 12px 24px">
+      <h1 style="text-align:center;margin:14px 0">Manga(Coming soon)</h1>
+      <div class="manga-toolbar">
+        <form id="mangaSearchForm" class="manga-search" autocomplete="off">
+          <input id="mangaSearchInput" type="search" placeholder="Search manga..." />
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div class="manga-filters">
+          <button id="mangaReloadBtn" class="btn" type="button">Popular</button>
+        </div>
+      </div>
+      <div id="mangaResults" class="manga-grid"></div>
+      <div id="mangaMsg" class="manga-empty" style="display:none"></div>
+      <div id="mangaPager" style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+        <button id="mangaPrev" class="btn" type="button">Prev</button>
+        <button id="mangaNext" class="btn" type="button">Next</button>
+      </div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script src="/static/script.js"></script>
+  <script src="/static/manga.js"></script>
+</body>
+</html>
